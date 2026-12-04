@@ -26,6 +26,16 @@ in
   # lineup visible in `/model` across pi updates.
   home.file.".pi/agent/models.json".source = ../pi/models.json;
 
+  # Third-party skill that pi-pack does not ship. unslop edits prose for AI
+  # tells (surface vocabulary plus narrative structure) and keeps relative
+  # references/presets working, so the whole repo goes in.
+  home.file.".pi/agent/skills/unslop".source = pkgs.fetchFromGitHub {
+    owner = "theclaymethod";
+    repo = "unslop";
+    rev = "0f4a07f5ca8bb400b4d4450b00d67c6e4a30b85a";
+    hash = "sha256-z1JxV2ufLNWDG7WpqPGRvRIfWf1CkieZv8GiA2C2XvE=";
+  };
+
   # pi-pack resources (extensions/skills/prompts/themes) into ~/.pi/agent/.
   programs.pi-pack = {
     enable = true;
