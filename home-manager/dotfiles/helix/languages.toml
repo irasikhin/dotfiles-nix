@@ -1,0 +1,238 @@
+# Per-language wiring for Helix. Every command below is either a binary that Nix
+# puts on PATH (home-manager/modules/neovim.nix) or a wrapper from
+# home-manager/modules/helix.nix, so Helix never installs language tooling
+# itself. Servers Helix already knows about (nil, rust-analyzer, taplo,
+# lua-language-server, bash-language-server, yaml-language-server, marksman,
+# docker-langserver, helm_ls, clojure-lsp, tinymist) only need their formatter.
+
+[language-server.vtsls]
+command = "vtsls"
+args = ["--stdio"]
+
+# Same server LazyVim uses for TS/JS, with a bigger tsserver heap.
+[language-server.vtsls.config]
+typescript.tsserver.maxTsServerMemory = 3072
+
+[language-server.ruff]
+command = "ruff"
+args = ["server"]
+
+[language-server.sqls]
+command = "sqls"
+
+[language-server.lemminx]
+command = "lemminx"
+
+# Wrapper from home-manager/modules/helix.nix: jdtls plus the Lombok javaagent
+# plus jdt:// -> file:// rewriting for JDK classes.
+[language-server.jdtls]
+command = "jdtls-helix"
+
+[[language]]
+name = "nix"
+
+[language.formatter]
+command = "nixfmt"
+args = ["-"]
+
+[[language]]
+name = "lua"
+
+[language.formatter]
+command = "stylua"
+args = ["-"]
+
+[[language]]
+name = "bash"
+
+[language.formatter]
+command = "shfmt"
+args = ["-"]
+
+[[language]]
+name = "toml"
+
+[language.formatter]
+command = "taplo"
+args = ["format", "-"]
+
+[[language]]
+name = "rust"
+
+[language.formatter]
+command = "rustfmt"
+args = ["--emit", "stdout"]
+
+# CodeLLDB, configured exactly like the Neovim DAP setup.
+[language.debugger]
+name = "codelldb"
+transport = "tcp"
+command = "codelldb"
+args = []
+port-arg = "--port"
+
+[[language.debugger.templates]]
+name = "binary"
+request = "launch"
+args = { program = "{0}" }
+
+[[language.debugger.templates.completion]]
+completion = "filename"
+
+[[language]]
+name = "c"
+
+[language.debugger]
+name = "codelldb"
+transport = "tcp"
+command = "codelldb"
+args = []
+port-arg = "--port"
+
+[[language.debugger.templates]]
+name = "binary"
+request = "launch"
+args = { program = "{0}" }
+
+[[language.debugger.templates.completion]]
+completion = "filename"
+
+[[language]]
+name = "cpp"
+
+[language.debugger]
+name = "codelldb"
+transport = "tcp"
+command = "codelldb"
+args = []
+port-arg = "--port"
+
+[[language.debugger.templates]]
+name = "binary"
+request = "launch"
+args = { program = "{0}" }
+
+[[language.debugger.templates.completion]]
+completion = "filename"
+
+[[language]]
+name = "javascript"
+language-servers = ["vtsls"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "babel"]
+
+[[language]]
+name = "jsx"
+language-servers = ["vtsls"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "babel"]
+
+[[language]]
+name = "typescript"
+language-servers = ["vtsls"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "typescript"]
+
+[[language]]
+name = "tsx"
+language-servers = ["vtsls"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "typescript"]
+
+[[language]]
+name = "json"
+language-servers = ["vscode-json-language-server"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "json"]
+
+[[language]]
+name = "jsonc"
+language-servers = ["vscode-json-language-server"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "json"]
+
+[[language]]
+name = "css"
+language-servers = ["vscode-css-language-server"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "css"]
+
+[[language]]
+name = "html"
+language-servers = ["vscode-html-language-server"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "html"]
+
+[[language]]
+name = "markdown"
+language-servers = ["marksman"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "markdown"]
+
+[language.soft-wrap]
+enable = true
+wrap-at-text-width = true
+
+[[language]]
+name = "yaml"
+language-servers = ["yaml-language-server"]
+
+[language.formatter]
+command = "prettier"
+args = ["--parser", "yaml"]
+
+[[language]]
+name = "python"
+language-servers = ["pyright", "ruff"]
+
+[language.formatter]
+command = "ruff"
+args = ["format", "-"]
+
+[[language]]
+name = "java"
+
+# google-java-format's own Google style: 2 spaces, which is also what the Neovim
+# config forces for Java buffers.
+[language.indent]
+tab-width = 2
+unit = "  "
+
+[language.formatter]
+command = "google-java-format"
+args = ["-"]
+
+[[language]]
+name = "xml"
+language-servers = ["lemminx"]
+
+[language.formatter]
+command = "xmllint"
+args = ["--format", "-"]
+
+# No SQL formatter: sqlfluff refuses to run without a dialect, and guessing one
+# would mangle the file. The sqls server still gives completion and diagnostics.
+[[language]]
+name = "sql"
+language-servers = ["sqls"]
+
+# Ansible has no Helix language and a custom language cannot borrow the yaml
+# queries, so ansible-language-server stays a Neovim-only thing here.

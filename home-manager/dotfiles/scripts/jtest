@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Run the Java tests of the nearest Maven/Gradle project.
+#
+# Helix has no test runner and no test-related LSP integration: JDT can only
+# execute tests through the VS Code extension's multi-request dance, so the build
+# tool is the honest way to run them from the editor (`:sh jtest`).
+#
+# usage: jtest                  # every test of the module
+#        jtest MyTest           # one class
+#        jtest MyTest#method    # one method
+#        jtest 'My*Test'        # surefire class pattern
+set -euo pipefail
+
+selector=${1:-}
+dir=$PWD
+
+while [[ $dir != / ]]; do
+  if [[ -f $dir/pom.xml || -f $dir/mvnw || -f $dir/gradlew || -f $dir/build.gradle || -f $dir/build.gradle.kts ]]; then
+    break
+  fi
+  dir=$(dirname "$dir")
+done
+
+cd "$dir"
+
+if [[ -f pom.xml || -f mvnw ]]; then
+  mvn=./mvnw
+  [[ -x $mvn ]] || mvn=mvn
+  args=(-DfailIfNoTests=false -Dsurefire.failIfNoSpecifiedTests=false)
+  [[ -n $selector ]] && args+=(-Dtest="$selector")
+  echo "== ${mvn} ${args[*]} test   (in $dir)"
+  exec "$mvn" "${args[@]}" test
+fi
+
+if [[ -f build.gradle || -f build.gradle.kts || -f gradlew ]]; then
+  gradle=./gradlew
+  [[ -x $gradle ]] || gradle=gradle
+  args=(test)
+  [[ -n $selector ]] && args+=(--tests "$selector")
+  echo "== ${gradle} ${args[*]}   (in $dir)"
+  exec "$gradle" "${args[@]}"
+fi
+
+echo "jtest: no pom.xml, build.gradle or wrapper found above $PWD" >&2
+exit 1

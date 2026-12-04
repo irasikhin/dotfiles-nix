@@ -1,0 +1,42 @@
+# Helix, configured as the second editor next to Neovim: gruvbox on the darkest
+# contrast, relative line numbers, bufferline. Nothing here installs or downloads
+# anything - languages.toml points at the binaries Nix puts on PATH.
+theme = "gruvbox_dark_hard"
+
+[editor]
+line-number = "relative"
+cursorline = true
+bufferline = "multiple"
+color-modes = true
+rulers = [100]
+scrolloff = 8
+mouse = true
+default-line-ending = "lf"
+indent-guides.render = true
+
+[editor.gutters]
+layout = ["diff", "diagnostics", "spacer", "line-numbers"]
+
+[editor.statusline]
+left = ["mode", "spinner", "version-control", "file-name"]
+center = ["diagnostics"]
+right = ["position", "file-encoding", "file-type"]
+
+# Inlay hints stay off, like the Neovim setup: with them on, Java and TypeScript
+# buffers get noisy.
+[editor.lsp]
+display-inlay-hints = false
+
+# Java tests: Helix has no test runner and JDT offers no single "run test"
+# command (that is the VS Code extension's multi-request dance), so the build
+# tool runs them. `jtest` (dotfiles/scripts) finds the nearest pom.xml,
+# build.gradle or wrapper above the working directory and runs its tests; pass a
+# selector for one class or method with `:sh jtest Foo#bar`.
+[keys.normal.space.j]
+t = ":sh jtest"
+
+# Ctrl+S/Ctrl+Q work like in the terminal habits the Neovim config expects:
+# Helix has neither bound by default.
+[keys.normal]
+C-s = ":write"
+C-q = ":quit"
