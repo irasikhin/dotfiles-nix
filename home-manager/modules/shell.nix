@@ -75,6 +75,13 @@ in
     ignores = [ "**/.claude/settings.local.json" ];
     settings = {
       merge.conflictStyle = "zdiff3";
+      # difftastic behind `git dt`: AST-aware diff for reviewing a branch or a
+      # refactor, where line diffs are unreadable. The pager stays delta, because
+      # difft is slow on big trees and does not page.
+      diff.tool = "difftastic";
+      difftool.prompt = false;
+      "difftool.difftastic".cmd = "${pkgs.difftastic}/bin/difft \"$LOCAL\" \"$REMOTE\"";
+      alias.dt = "difftool";
     };
   };
 
