@@ -27,14 +27,14 @@ mkdir -p "$cache" 2>/dev/null
 # 25% -> blur -> 400% blurs in a downscaled space (fast, smooth), then dim and
 # tint towards the gruvbox background so text keeps contrast.
 if [ -r "$wall" ]; then
-  if [ ! -s "$bg" ] || [ "$wall" -nt "$bg" ]; then
-    if magick "$wall" -resize 25% -blur 0x6 -resize 400% \
-      -modulate 90,85 -fill "#$plain" -colorize 30% "$bg.tmp" 2>/dev/null; then
-      mv -f "$bg.tmp" "$bg"
-    else
-      rm -f "$bg.tmp"
-    fi
-  fi
+	if [ ! -s "$bg" ] || [ "$wall" -nt "$bg" ]; then
+		if magick "$wall" -resize 25% -blur 0x6 -resize 400% \
+			-modulate 90,85 -fill "#$plain" -colorize 30% "$bg.tmp" 2>/dev/null; then
+			mv -f "$bg.tmp" "$bg"
+		else
+			rm -f "$bg.tmp"
+		fi
+	fi
 fi
 
 # Sizing notes (output scale is 1.5 on eDP-1, see nixos/modules/display.nix):
@@ -51,40 +51,40 @@ fi
 
 # Single output (eDP-1) per sway config; `-s fill` keeps the aspect ratio.
 if [ -s "$bg" ]; then
-  bgspec="-i $bg -s fill"
+	bgspec="-i $bg -s fill"
 else
-  bgspec="-c $plain"
+	bgspec="-c $plain"
 fi
 
 # shellcheck disable=SC2086 # $bgspec is our own whitespace-free flag pair
 if swaylock -f $bgspec \
-  --fade-in 0.15 \
-  --clock --timestr "%H:%M" --datestr "%a, %d %B" \
-  --indicator --indicator-idle-visible \
-  --indicator-radius 170 --indicator-thickness 10 \
-  --ring-color 83a598a0 \
-  --ring-ver-color fabd2fff \
-  --ring-wrong-color fb4934ff \
-  --ring-clear-color b8bb26ff \
-  --ring-caps-lock-color fe8019ff \
-  --inside-color 1d2021d8 \
-  --inside-ver-color 3c3836e0 \
-  --inside-wrong-color 402220e0 \
-  --inside-clear-color 323d20e0 \
-  --line-uses-inside \
-  --separator-color 1d2021ff \
-  --key-hl-color 8ec07cff \
-  --bs-hl-color d3869bff \
-  --layout-bg-color 1d2021dd \
-  --layout-border-color 3c3836ff \
-  --layout-text-color ebdbb2ff \
-  --text-color ebdbb2ff \
-  --text-ver-color fabd2fff \
-  --text-wrong-color fb4934ff \
-  --text-clear-color b8bb26ff \
-  --font "FiraCode Nerd Font" \
-  --font-size 52; then
-  exit 0
+	--fade-in 0.15 \
+	--clock --timestr "%H:%M" --datestr "%a, %d %B" \
+	--indicator --indicator-idle-visible \
+	--indicator-radius 170 --indicator-thickness 10 \
+	--ring-color 83a598a0 \
+	--ring-ver-color fabd2fff \
+	--ring-wrong-color fb4934ff \
+	--ring-clear-color b8bb26ff \
+	--ring-caps-lock-color fe8019ff \
+	--inside-color 1d2021d8 \
+	--inside-ver-color 3c3836e0 \
+	--inside-wrong-color 402220e0 \
+	--inside-clear-color 323d20e0 \
+	--line-uses-inside \
+	--separator-color 1d2021ff \
+	--key-hl-color 8ec07cff \
+	--bs-hl-color d3869bff \
+	--layout-bg-color 1d2021dd \
+	--layout-border-color 3c3836ff \
+	--layout-text-color ebdbb2ff \
+	--text-color ebdbb2ff \
+	--text-ver-color fabd2fff \
+	--text-wrong-color fb4934ff \
+	--text-clear-color b8bb26ff \
+	--font "FiraCode Nerd Font" \
+	--font-size 52; then
+	exit 0
 fi
 
 logger -t lock_screen "styled swaylock failed to start, locking with a plain colour"

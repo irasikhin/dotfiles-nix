@@ -14,11 +14,11 @@ TARGET_WORKSPACE="terminal"
 mkdir -p "$STATE_DIR"
 
 run_workspace_command() {
-  if [[ -n ${SWAYSOCK:-} ]] && command -v swaymsg >/dev/null 2>&1; then
-    exec swaymsg "workspace $TARGET_WORKSPACE"
-  fi
+	if [[ -n ${SWAYSOCK:-} ]] && command -v swaymsg >/dev/null 2>&1; then
+		exec swaymsg "workspace $TARGET_WORKSPACE"
+	fi
 
-  exit 1
+	exit 1
 }
 
 # Prevent overlapping invocations when Super is pressed repeatedly.
@@ -28,23 +28,23 @@ flock -n 9 || exit 0
 current_time=$(date +%s%N)
 
 if [[ -f $LAST_PRESS_FILE ]]; then
-  read -r last_time <"$LAST_PRESS_FILE" || last_time=0
+	read -r last_time <"$LAST_PRESS_FILE" || last_time=0
 
-  if [[ $last_time =~ ^[0-9]+$ ]]; then
-    diff=$((current_time - last_time))
+	if [[ $last_time =~ ^[0-9]+$ ]]; then
+		diff=$((current_time - last_time))
 
-    if ((diff > 0 && diff < DOUBLE_PRESS_NS)); then
-      rm -f "$LAST_PRESS_FILE"
-      run_workspace_command
-    fi
+		if ((diff > 0 && diff < DOUBLE_PRESS_NS)); then
+			rm -f "$LAST_PRESS_FILE"
+			run_workspace_command
+		fi
 
-    # Ignore stale timestamps so an old file never affects later presses.
-    if ((diff > STALE_PRESS_NS)); then
-      rm -f "$LAST_PRESS_FILE"
-    fi
-  else
-    rm -f "$LAST_PRESS_FILE"
-  fi
+		# Ignore stale timestamps so an old file never affects later presses.
+		if ((diff > STALE_PRESS_NS)); then
+			rm -f "$LAST_PRESS_FILE"
+		fi
+	else
+		rm -f "$LAST_PRESS_FILE"
+	fi
 fi
 
 printf '%s\n' "$current_time" >"$LAST_PRESS_FILE"
