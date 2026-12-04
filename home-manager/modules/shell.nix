@@ -84,6 +84,12 @@ in
       alias.dt = "-p difftool";
       pager.difftool = "less -RFX";
       "difftool.difftastic".cmd = "${pkgs.difftastic}/bin/difft --color always \"$LOCAL\" \"$REMOTE\"";
+      # Moves read as moves instead of a delete plus an add; delta picks the
+      # colouring up again (its `inspect-raw-lines` is on by default).
+      diff.colorMoved = "zebra";
+      # hunk behind `git dh`: interactive split-view review of the worktree or a
+      # branch, with a file sidebar and scrolling, which `git dt` cannot do.
+      alias.dh = "!hunk diff";
     };
   };
 
@@ -101,6 +107,10 @@ in
       side-by-side = true;
       hyperlinks = true;
       syntax-theme = "gruvbox-dark";
+      # Put the enclosing function on the hunk header, otherwise a hunk in the
+      # middle of a long file says nothing about where it sits.
+      hunk-header-style = "file line-number syntax";
+      hunk-header-decoration-style = "blue box";
     };
   };
 
