@@ -36,6 +36,12 @@ in
     hash = "sha256-z1JxV2ufLNWDG7WpqPGRvRIfWf1CkieZv8GiA2C2XvE=";
   };
 
+  # Hunk ships an agent skill for steering a live review session
+  # (`hunk session list/get/review/navigate/comment/highlight`), which is how
+  # the TUI gets driven from here without spawning a second viewer. Linked from
+  # the installed package so it tracks the hunk version.
+  home.file.".pi/agent/skills/hunk-review".source = "${pkgs.hunk}/skills/hunk-review";
+
   # pi-pack resources (extensions/skills/prompts/themes) into ~/.pi/agent/.
   programs.pi-pack = {
     enable = true;
