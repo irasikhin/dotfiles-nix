@@ -46,6 +46,7 @@ let
     src = inputs.express-appimage;
   };
   yaamp = pkgs.callPackage ../pkgs/yaamp.nix { };
+  cypher-shell = pkgs.callPackage ../pkgs/cypher-shell.nix { };
   # obsidian.md times out from this network, so the logo SVG nixpkgs'
   # obsidian fetches is vendored (byte-identical, hash verified below). This
   # fixed-output derivation lands on the exact store path nixpkgs' fetchurl
@@ -269,6 +270,7 @@ in
     deluge
     python312Packages.click
     dbeaver-bin
+    cypher-shell # Neo4j CLI, slim build from nixpkgs' neo4j source
     vhs
     hurl
     clojure
@@ -337,6 +339,7 @@ in
     kubectl-explore # fuzzy API-schema explorer
     kubectl-doctor # cluster health/diagnostics scan
     kubecolor # colorized kubectl output
+    kubecm # kubeconfig manager (merge/switch contexts)
     pgcli
     onefetch
     tokei
@@ -363,7 +366,6 @@ in
     croc
     taskwarriorAsTw
     timewarrior
-    helix
     fabric-ai
     llm
     samply
