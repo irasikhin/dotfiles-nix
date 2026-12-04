@@ -126,6 +126,7 @@ in
     just
     lazygit
     tig # keyboard-only repo browser: log, diff, blame, refs
+    hunk # TUI diff reviewer: split view, file sidebar, git/jj aware
     lazydocker
     bat
     fzf
