@@ -76,12 +76,14 @@ in
     settings = {
       merge.conflictStyle = "zdiff3";
       # difftastic behind `git dt`: AST-aware diff for reviewing a branch or a
-      # refactor, where line diffs are unreadable. The pager stays delta, because
-      # difft is slow on big trees and does not page.
+      # refactor, where line diffs are unreadable. `-p` in the alias sends the
+      # output through the pager, because difftastic has none of its own; colour
+      # is forced since a pager makes stdout a pipe.
       diff.tool = "difftastic";
       difftool.prompt = false;
-      "difftool.difftastic".cmd = "${pkgs.difftastic}/bin/difft \"$LOCAL\" \"$REMOTE\"";
-      alias.dt = "difftool";
+      alias.dt = "-p difftool";
+      pager.difftool = "less -RFX";
+      "difftool.difftastic".cmd = "${pkgs.difftastic}/bin/difft --color always \"$LOCAL\" \"$REMOTE\"";
     };
   };
 
