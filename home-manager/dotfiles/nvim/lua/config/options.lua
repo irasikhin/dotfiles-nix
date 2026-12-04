@@ -8,3 +8,7 @@ opt.clipboard = "unnamedplus"
 if not (vim.env.WAYLAND_DISPLAY or vim.env.DISPLAY) then
   vim.g.clipboard = "osc52"
 end
+
+-- No tab bar. Buffers still exist in the background (and are reachable with
+-- <leader>,, <C-^>, <S-h>/<S-l>); the tabline just never gets drawn.
+opt.showtabline = 0

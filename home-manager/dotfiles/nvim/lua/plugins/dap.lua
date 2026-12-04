@@ -90,5 +90,40 @@ return {
         },
       },
     },
+    -- LazyVim only adds its java test keymaps when Mason has java-test
+    -- installed (extras/lang/java.lua), and Mason is disabled here, so the
+    -- bundles above would be wired up with no way to use them. Same calls,
+    -- registered for java buffers ourselves. noDebug=false is a real debugger
+    -- session; noDebug=true runs the test without stopping.
+    init = function()
+      vim.api.nvim_create_autocmd("LspAttach", {
+        callback = function(args)
+          local client = vim.lsp.get_client_by_id(args.data.client_id)
+          if not (client and client.name == "jdtls") then
+            return
+          end
+
+          local function java_test(method, no_debug)
+            return function()
+              local opts = { config_overrides = { noDebug = no_debug } }
+              if method == "class" then
+                require("jdtls.dap").test_class(opts)
+              else
+                require("jdtls.dap").test_nearest_method(opts)
+              end
+            end
+          end
+
+          local keymaps = {
+            { "<leader>tr", java_test("nearest", true), "Run Nearest Test (java)" },
+            { "<leader>tt", java_test("class", true), "Run Test Class (java)" },
+            { "<leader>td", java_test("nearest", false), "Debug Nearest Test (java)" },
+          }
+          for _, keymap in ipairs(keymaps) do
+            vim.keymap.set("n", keymap[1], keymap[2], { buffer = args.buf, desc = keymap[3] })
+          end
+        end,
+      })
+    end,
   },
 }
