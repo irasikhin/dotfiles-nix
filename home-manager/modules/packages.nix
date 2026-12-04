@@ -47,6 +47,7 @@ let
   };
   yaamp = pkgs.callPackage ../pkgs/yaamp.nix { };
   cypher-shell = pkgs.callPackage ../pkgs/cypher-shell.nix { };
+  kubecfg = pkgs.callPackage ../pkgs/kubecfg.nix { };
   # obsidian.md times out from this network, so the logo SVG nixpkgs'
   # obsidian fetches is vendored (byte-identical, hash verified below). This
   # fixed-output derivation lands on the exact store path nixpkgs' fetchurl
@@ -340,6 +341,7 @@ in
     kubectl-doctor # cluster health/diagnostics scan
     kubecolor # colorized kubectl output
     kubecm # kubeconfig manager (merge/switch contexts)
+    kubecfg # kubeconfig manager (TUI, groups, health checks)
     pgcli
     onefetch
     tokei
