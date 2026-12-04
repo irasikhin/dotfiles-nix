@@ -125,6 +125,7 @@ in
     lua
     just
     lazygit
+    tig # keyboard-only repo browser: log, diff, blame, refs
     lazydocker
     bat
     fzf
